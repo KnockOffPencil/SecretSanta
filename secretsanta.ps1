@@ -1,12 +1,7 @@
 ﻿
 Clear-Host
 
-[array]$Family = @(
-    "Clint",
-    "Bernice",
-    "David",
-    "Jeffrey"
-)
+
 
 
 [array]$Done = @()
