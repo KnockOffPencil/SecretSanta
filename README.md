@@ -1,2 +1,2 @@
-# SecretSanta
-SecretSanta tool.
+# Build-SecretSantaAssignments
+
