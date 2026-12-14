@@ -45,6 +45,10 @@ function Get-Matchups {
 		[bool]$flag = $false
 		[int]$Attempts = 0
 		[int]$MaxAttempts = $participants.Count * 10
+		$HistoricalMatchups | ForEach-Object {
+			# Convert the recipient from Base64 to plain text
+			$_ | Add-Member -MemberType NoteProperty -Name 'Recipient' -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($_.Recipient))) -Force
+		}
 	}
 	process{
 		do {
