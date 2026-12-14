@@ -1,9 +1,6 @@
 ﻿
 Clear-Host
 
-
-
-
 [array]$Done = @()
 
 [switch]$flag1 = $true
@@ -45,7 +42,7 @@ while($flag1){
 
         $Done += $Recipient
 
-        if($null -eq $Recipient){$falg1 = $true}
+        if($null -eq $Recipient){$flag1 = $true}
 
         $Output += [PSCustomObject]@{
 
