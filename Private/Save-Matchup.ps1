@@ -1,4 +1,4 @@
-function Save-Matchups {
+function Save-Matchup {
 	param(
 		[parameter(
 			Mandatory,

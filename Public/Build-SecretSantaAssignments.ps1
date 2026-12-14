@@ -14,7 +14,7 @@
 	Param(
 		[parameter(
 			Mandatory,
-			helpMessage="Enter the family members for Secret Santa.",
+			helpMessage="Enter the family members for Secret Santa. Also stored locally in the participants file at in Documents/SecretSanta/Participants.txt",
 			ValueFromPipeline=$true,
 			ValueFromPipelineByPropertyName=$true,
 			Position=0
@@ -26,13 +26,13 @@
 			helpMessage="Enter the year for Secret Santa. Necessary for historical logging to help same person not getting the same person again.",
 			position=1
 		)]
-		[int]$Year = (Get-Date -uformat "%Y"),
+		[int]$Year,
 
 		[parameter(
 			Mandatory,
 			helpMessage="Archive file for Secret Santa assignments. This file will store the historical matchups so participants don't repeatedly get the same person."
 		)]
-		[string]$ArchiveJsonFile = "$Script:DataFolder/Secret_Santa_Matchups.json",
+		[string]$ArchiveJsonFile,
 
 		[parameter(
 			mandatory=$false,
@@ -47,13 +47,25 @@
 
 	)
 
+	#Region --- Default Values ---
+	if (-not $Participants) {
+		$Participants = Get-Content $Script:DataFolder/$Script:ParticipantsFile
+	}	
+	if (-not $Year) {
+		$Year = (Get-Date -uformat "%Y")
+	}
+	if (-not $ArchiveJsonFile) {
+		$ArchiveJsonFile = "$Script:DataFolder/Secret_Santa_Matchups.json"
+	}
 	if (-not $Outpath) {
 		$Outpath = $Script:DataFolder/$year
 	}
+	#EndRegion Default Values
 
-	$HistoricalMatchups = Get-MatchupsArchive -ArchiveJsonFile $ArchiveJsonFile
 
-	$Output = Get-Matchups 
+	$HistoricalMatchups = Get-Matchup -ArchiveJsonFile $ArchiveJsonFile
+
+	$Output = Set-Matchup `
 		-Participants $Participants `
 		-Year $Year `
 		-Spread $Spread `
@@ -68,7 +80,7 @@
 	}
 
 	# Save the generated matchups to the archive file for historical reference.
-	Save-Matchups -Matchups $Output -Outpath $Outpath -Year $Year
+	Save-Matchup -Matchups $Output -Outpath $Outpath -Year $Year
 
 	Invoke-Item -Path $Outpath
 }
