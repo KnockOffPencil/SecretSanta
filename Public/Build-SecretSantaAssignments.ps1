@@ -32,13 +32,13 @@
 			Mandatory,
 			helpMessage="Archive file for Secret Santa assignments. This file will store the historical matchups so participants don't repeatedly get the same person."
 		)]
-		[string]$ArchiveFile = ".\Secret_Santa_Matchups.json",
+		[string]$ArchiveJsonFile = "$Script:DataFolder/Secret_Santa_Matchups.json",
 
 		[parameter(
 			mandatory=$false,
 			helpMessage="Enter the output directory for Secret Santa files."
 		)]
-		[string]$Outpath = ".\",
+		[string]$Outpath,
 		[parameter(
 			mandatory=$false,
 			helpMessage="Enter the spread for Secret Santa. This determines how far back historical matchups are considered."
@@ -47,11 +47,17 @@
 
 	)
 
+	if (-not $Outpath) {
+		$Outpath = $Script:DataFolder/$year
+	}
+
+	$HistoricalMatchups = Get-MatchupsArchive -ArchiveJsonFile $ArchiveJsonFile
+
 	$Output = Get-Matchups 
 		-Participants $Participants `
 		-Year $Year `
 		-Spread $Spread `
-		-HistoricalMatchups @(if(Test-Path $ArchiveFile){Get-Content $ArchiveFile | ConvertFrom-Json}else{@()})
+		-HistoricalMatchups $HistoricalMatchups
 
 	if($Output.Count -eq 0){throw "Failed to generate Secret Santa matchups. Consider adjusting the spread or checking the participants list."}
 
@@ -64,4 +70,5 @@
 	# Save the generated matchups to the archive file for historical reference.
 	Save-Matchups -Matchups $Output -Outpath $Outpath -Year $Year
 
+	Invoke-Item -Path $Outpath
 }
