@@ -1,4 +1,4 @@
-﻿function Build-SecretSantaAssignments {
+﻿function Build-SecretSantaEvent {
 	<#
 	SYNOPSIS
 		Build Secret Santa assignments for the given participants.
@@ -80,7 +80,7 @@
 	}
 
 	# Save the generated matchups to the archive file for historical reference.
-	Save-SecretSantaMatchup -Matchups $Output -Outpath $Outpath -Year $Year
+	Out-SecretSantaMatchup -Matchups $Output -Outpath $Outpath -Year $Year
 
 	Invoke-Item -Path $Outpath
 }

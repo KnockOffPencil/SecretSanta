@@ -1,4 +1,4 @@
-function Save-SecretSantaMatchup {
+function Out-SecretSantaMatchup {
 	param(
 		[parameter(
 			Mandatory,
@@ -19,14 +19,14 @@ function Save-SecretSantaMatchup {
 		[int]$Year
 	)
 	
+	# This is the file given to givers, containing their assigned recipients
 	foreach ($Matchup in $Matchups) {
 		$Giver = $Matchup.Giver
-		$Recipient = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Matchup.Recipient))
+		$Recipient = $Matchup.Recipient
 		$Year = $Year
 		$Output = "Giver: $Giver, Recipient: $Recipient, Year: $Year"
-		Out-File -InputObject $Output -FilePath "$Outpath\$Giver.txt" -Append
+		Out-File -InputObject $Output -Path "$Script:DataFolder/$Script:ParticipantsFile"
 	}
-	
 }
 
 
