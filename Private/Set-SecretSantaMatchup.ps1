@@ -1,9 +1,9 @@
-function Set-Matchup {
+function Set-SecretSantaMatchup {
 	<#
 		.SYNOPSIS
 		Generates Secret Santa matchups for the given participants.
 
-		DESCRIPTION
+		.DESCRIPTION
 		This function takes a list of participants and generates Secret Santa assignments,
 		ensuring that no participant is assigned to themselves and that historical matchups
 		are considered to avoid repeated pairings.
@@ -12,7 +12,8 @@ function Set-Matchup {
 		The list of participants for Secret Santa.
 
 		.OUTPUTS
-		PSCustomObject
+		.PSObject
+		.PSCustomObject
 		The function returns an array of PSCustomObject, each containing a 'Giver' and 'Recipient' property.
 	#>
 	#>
@@ -58,7 +59,7 @@ function Set-Matchup {
 
 				ForEach ($Member in $Participants) {
 
-					if (Test-Matchup $Giver $Member $Year $Spread $HistoricalMatchups) {continue}
+					if (Test-SecretSantaMatchup $Giver $Member $Year $Spread $HistoricalMatchups) {continue}
 
 					# Add the current member to the list of potential receivers for the current giver.
 					$ReceiversforGiver += $Member

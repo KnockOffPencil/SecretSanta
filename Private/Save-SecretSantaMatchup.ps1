@@ -1,4 +1,4 @@
-function Save-Matchup {
+function Save-SecretSantaMatchup {
 	param(
 		[parameter(
 			Mandatory,

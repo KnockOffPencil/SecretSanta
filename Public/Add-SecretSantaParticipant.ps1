@@ -1,4 +1,4 @@
-function Add-Participant {
+function Add-SecretSantaParticipant {
 	<#
 	.SYNOPSIS
 		Add a participant to the Secret Santa participants list.

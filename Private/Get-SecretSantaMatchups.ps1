@@ -1,4 +1,4 @@
-Function Get-Matchup {
+Function Get-SecretSantaMatchups {
 	Param(
 		[parameter(Mandatory=$false)]
 		[ValidateScript({ Test-Path $_ })]

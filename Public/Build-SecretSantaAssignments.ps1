@@ -63,9 +63,9 @@
 	#EndRegion Default Values
 
 
-	$HistoricalMatchups = Get-Matchup -ArchiveJsonFile $ArchiveJsonFile
+	$HistoricalMatchups = Get-SecretSantaMatchup -ArchiveJsonFile $ArchiveJsonFile
 
-	$Output = Set-Matchup `
+	$Output = Set-SecretSantaMatchup `
 		-Participants $Participants `
 		-Year $Year `
 		-Spread $Spread `
@@ -80,7 +80,7 @@
 	}
 
 	# Save the generated matchups to the archive file for historical reference.
-	Save-Matchup -Matchups $Output -Outpath $Outpath -Year $Year
+	Save-SecretSantaMatchup -Matchups $Output -Outpath $Outpath -Year $Year
 
 	Invoke-Item -Path $Outpath
 }

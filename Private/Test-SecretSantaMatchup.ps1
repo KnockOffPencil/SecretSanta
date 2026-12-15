@@ -1,9 +1,9 @@
-function Test-Matchup ($Giver, $Member, $Year, $Spread, $HistoricalMatchups){
+function Test-SecretSantaMatchup ($Giver, $Member, $Year, $Spread, $HistoricalMatchups){
 	<#
-	SYNOPSIS
+	.SYNOPSIS
 		Tests if a given Secret Santa matchup has occurred within the specified historical spread.
 
-	DESCRIPTION
+	.DESCRIPTION
 		This function checks the historical matchups to determine if the specified giver has previously been assigned the specified recipient within the given year and spread.
 	#>
 	return $HistoricalMatchups | Where-Object {
