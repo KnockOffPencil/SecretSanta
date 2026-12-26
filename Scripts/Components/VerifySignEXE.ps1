@@ -1,0 +1,1 @@
+Get-AuthenticodeSignature ".\bin\Release\net11.0-windows\win-x64\publish\SecretSanta.exe" | Format-List Status, StatusMessage, SignerCertificate
