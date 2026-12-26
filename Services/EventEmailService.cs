@@ -35,7 +35,7 @@ public sealed class EventEmailService {
         throw new InvalidOperationException($"Enter a valid email address for {giver.FullNameSnapshot} before creating drafts.");
       }
       var recipient = Uri.EscapeDataString(email[..at]) + "@" + Uri.EscapeDataString(email[(at + 1)..]);
-      var year = (secretSantaEvent.Year % 100).ToString("D4", System.Globalization.CultureInfo.InvariantCulture);
+      var year = secretSantaEvent.Year.ToString("D4", System.Globalization.CultureInfo.InvariantCulture);
       var subject = Uri.EscapeDataString($"Secret Santa {year} giver: {giver.FullNameSnapshot}");
       var body = Uri.EscapeDataString("Please see your attached assignment.");
       links.Add($"mailto:{recipient}?subject={subject}&body={body}");

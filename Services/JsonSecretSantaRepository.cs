@@ -1,7 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Security.Cryptography;
 
 public sealed class JsonSecretSantaRepository : ISecretSantaRepository {
+  private static readonly byte[] _protectedFilePrefix = "SecretSanta-DPAPI-v1\0"u8.ToArray();
   private static readonly JsonSerializerOptions _jsonOptions = new() {
     WriteIndented = true,
     Converters = { new JsonStringEnumConverter() }
@@ -228,27 +230,45 @@ public sealed class JsonSecretSantaRepository : ISecretSantaRepository {
     CancellationToken cancellationToken,
     bool requireDirectory = false
   ) {
-    FileStream stream;
+    byte[] bytes;
     try {
-      stream = File.OpenRead(path);
+      bytes = await File.ReadAllBytesAsync(path, cancellationToken);
     } catch (FileNotFoundException) when (!requireDirectory || Directory.Exists(Path.GetDirectoryName(Path.GetFullPath(path)))) {
       return Activator.CreateInstance<T>();
     } catch (DirectoryNotFoundException) when (!requireDirectory) {
       return Activator.CreateInstance<T>();
     }
 
-    await using (stream) {
-      var value = await JsonSerializer.DeserializeAsync<T>(stream, _jsonOptions, cancellationToken);
-      if (value is null
-        || value is List<Participant> participants && participants.Any(participant => participant is null)
-        || value is List<SecretSantaEvent> events && events.Any(item => item is null
-          || item.Participants is null || item.Assignments is null
-          || item.Participants.Any(participant => participant is null)
-          || item.Assignments.Any(assignment => assignment is null))) {
-        throw new JsonException($"The data file '{path}' contains an invalid collection.");
-      }
-      return value;
+    var encrypted = bytes.AsSpan().StartsWith(_protectedFilePrefix);
+    var value = Deserialize<T>(bytes, path);
+    if (!encrypted) {
+      await WriteAsync(path, value, cancellationToken, requireDirectory);
     }
+    return value;
+  }
+
+  internal static T Deserialize<T>(byte[] bytes, string path) {
+    byte[] json;
+    if (bytes.AsSpan().StartsWith(_protectedFilePrefix)) {
+      try {
+        json = ProtectedData.Unprotect(bytes[_protectedFilePrefix.Length..], null, DataProtectionScope.CurrentUser);
+      } catch (CryptographicException exception) {
+        throw new JsonException($"The protected data file '{path}' could not be decrypted.", exception);
+      }
+    } else {
+      json = bytes;
+    }
+
+    var value = JsonSerializer.Deserialize<T>(json, _jsonOptions);
+    if (value is null
+      || value is List<Participant> participants && participants.Any(participant => participant is null)
+      || value is List<SecretSantaEvent> events && events.Any(item => item is null
+        || item.Participants is null || item.Assignments is null
+        || item.Participants.Any(participant => participant is null)
+        || item.Assignments.Any(assignment => assignment is null))) {
+      throw new JsonException($"The data file '{path}' contains an invalid collection.");
+    }
+    return value;
   }
 
   internal static async Task WriteAsync<T>(
@@ -262,8 +282,19 @@ public sealed class JsonSecretSantaRepository : ISecretSantaRepository {
     }
     var temporaryPath = $"{path}.{Guid.NewGuid():N}.tmp";
     try {
+      var json = JsonSerializer.SerializeToUtf8Bytes(value, _jsonOptions);
+      byte[] encrypted;
+      try {
+        encrypted = ProtectedData.Protect(json, null, DataProtectionScope.CurrentUser);
+      } catch (CryptographicException exception) {
+        throw new IOException($"The data file '{path}' could not be encrypted.", exception);
+      }
+      var protectedBytes = new byte[_protectedFilePrefix.Length + encrypted.Length];
+      _protectedFilePrefix.CopyTo(protectedBytes, 0);
+      encrypted.CopyTo(protectedBytes, _protectedFilePrefix.Length);
       await using (var stream = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None)) {
-        await JsonSerializer.SerializeAsync(stream, value, _jsonOptions, cancellationToken);
+        await stream.WriteAsync(protectedBytes, cancellationToken);
+        stream.Flush(true);
       }
 
       File.Move(temporaryPath, path, overwrite: true);

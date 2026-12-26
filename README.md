@@ -41,7 +41,7 @@ The organizer is responsible for keeping the files private.
 
 For a selected finalized event, **New emails to participants** requests one draft
 per giver in the default email application. It uses each giver's current saved
-email address and their event-time name, with the two-digit event year in the
+email address and their event-time name, with the four-digit event year in the
 subject; missing participants or invalid addresses must be corrected first. The
 drafts do not include attachments: manually attach the
 matching giver's file, verify every recipient and attachment, and send each email.

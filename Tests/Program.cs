@@ -1,3 +1,8 @@
+if (args.Contains("--encryption-only")) {
+  await EncryptionChecks.RunAsync();
+  Console.WriteLine("DPAPI storage encryption checks passed.");
+  return;
+}
 if (args.Contains("--navigation-only")) {
   UiChecks.RunNavigation();
   Console.WriteLine("Same-window navigation checks passed.");
@@ -205,9 +210,9 @@ try {
     "email subject escapes special characters");
   reloaded.Participants.First().FullNameSnapshot = oldName;
   var oldYear = reloaded.Year;
-  reloaded.Year = 2006;
-  Check(emailService.CreateDraftLinks(reloaded, emailPeople).All(link => link.Contains("subject=secret%20santa%2006%20")),
-    "email subject uses two-digit event year with leading zero");
+  reloaded.Year = 26;
+  Check(emailService.CreateDraftLinks(reloaded, emailPeople).All(link => link.Contains("subject=Secret%20Santa%200026%20")),
+    "email subject uses four-digit event year with leading zeroes");
   reloaded.Year = oldYear;
   emailPeople[0].Email = "bad@example.com\r\nBcc: other@example.com";
   try {

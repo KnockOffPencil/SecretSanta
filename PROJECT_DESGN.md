@@ -64,7 +64,7 @@ Describe each major feature.
 - Do not display assignments within the application.
 - Assignment confidentiality relies on organizer discretion.
 - For a finalized event, prepare separate mailto drafts for each giver using their
-  current participant email, event-time name, and two-digit event year in the subject.
+  current participant email, event-time name, and four-digit event year in the subject.
   Validate all recipients first.
   The organizer must manually attach the matching file, verify recipients, and send;
   mailto does not attach files or guarantee the email client creates a draft.
@@ -111,7 +111,10 @@ Explain how those objects relate.
 
 ### Persistence
 
-- Store participant and event JSON files in one configurable app-data folder.
+- Serialize participant and event libraries as JSON, encrypt the JSON with
+  Windows DPAPI for the current user, and save only the encrypted bytes in the
+  configurable app-data folder. Decrypt and deserialize files when reading them.
+  Migrate valid legacy plaintext JSON files to encrypted storage on first read.
   Store the app-data folder, output folder, and per-event export folders under
   `HKCU\Software\KnockOffPencil\SecretSanta` using versioned registry snapshots.
 - Recover legacy interrupted moves before importing the old location pointer and

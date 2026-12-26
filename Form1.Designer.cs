@@ -40,6 +40,7 @@ partial class Form1
             Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
             AllowUserToAddRows = false,
             AllowUserToDeleteRows = false,
+            AllowUserToResizeColumns = true,
             AutoGenerateColumns = false,
             MultiSelect = false,
             SelectionMode = DataGridViewSelectionMode.FullRowSelect
@@ -58,7 +59,7 @@ partial class Form1
                 HeaderText = "Full name",
                 ReadOnly = true,
                 SortMode = DataGridViewColumnSortMode.Programmatic,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+                Width = 400
             },
             new DataGridViewTextBoxColumn {
                 Name = "Email",

@@ -43,9 +43,8 @@ public sealed class JsonAppSettingsStore : IAppSettingsStore {
 
   internal static AppSettings LoadForMigration(string directory) {
     try {
-      using var stream = File.OpenRead(Path.Combine(directory, "settings.json"));
-      var settings = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(stream)
-        ?? throw new System.Text.Json.JsonException("The settings file is invalid.");
+      var path = Path.Combine(directory, "settings.json");
+      var settings = JsonSecretSantaRepository.Deserialize<AppSettings>(File.ReadAllBytes(path), path);
       if (settings.EventExportDirectories == null || settings.EventExportDirectories.Values.Any(path => path == null)) {
         throw new System.Text.Json.JsonException("The event export directory settings are invalid.");
       }

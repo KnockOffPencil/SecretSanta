@@ -8,9 +8,15 @@ static class Program
     [STAThread]
     static void Main()
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
+
+        using var singleInstance = SingleInstanceGuard.TryAcquire();
+        if (singleInstance == null)
+        {
+            SingleInstanceGuard.ActivateExistingInstance();
+            return;
+        }
+
         StorageLocation? location = null;
         while (location == null)
         {
@@ -29,7 +35,9 @@ static class Program
         }
         using (location)
         {
-            Application.Run(new Form1(location));
+            var mainForm = new Form1(location);
+            singleInstance.Attach(mainForm);
+            Application.Run(mainForm);
         }
-    }    
+    }
 }

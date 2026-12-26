@@ -10,8 +10,6 @@ public partial class Form1 : Form
     private bool _participantsLoaded;
     private bool _isBusy;
     private bool _clearingSelection;
-    private Participant? _selectionBeforeHeaderClick;
-    private int _columnBeforeHeaderClick;
     private DataGridViewColumn? _sortedColumn;
     private ListSortDirection _sortDirection;
     private readonly Panel _participantsPage;
@@ -43,9 +41,7 @@ public partial class Form1 : Form
 
         participantsGrid.DataSource = _participants;
         participantsGrid.SelectionChanged += ParticipantsGrid_SelectionChanged;
-        participantsGrid.HeaderMouseDownStarting += ParticipantsGrid_HeaderMouseDownStarting;
-        participantsGrid.HeaderMouseDownFinished += ParticipantsGrid_HeaderMouseDownFinished;
-        participantsGrid.ColumnHeaderMouseClick += ParticipantsGrid_ColumnHeaderMouseClick;
+        participantsGrid.HeaderMouseClick += ParticipantsGrid_ColumnHeaderMouseClick;
         participantsGrid.CellValueChanged += ParticipantsGrid_CellValueChanged;
         participantsGrid.CurrentCellDirtyStateChanged += ParticipantsGrid_CurrentCellDirtyStateChanged;
         participantActionButton.Click += ParticipantActionButton_Click;
@@ -282,32 +278,6 @@ public partial class Form1 : Form
         finally
         {
             SetBusy(false);
-        }
-    }
-
-    private void ParticipantsGrid_HeaderMouseDownStarting(object? sender, EventArgs e)
-    {
-        _selectionBeforeHeaderClick = _selectedParticipant;
-        _columnBeforeHeaderClick = participantsGrid.CurrentCell?.ColumnIndex ?? 0;
-        _clearingSelection = true;
-    }
-
-    private void ParticipantsGrid_HeaderMouseDownFinished(object? sender, EventArgs e)
-    {
-        try
-        {
-            participantsGrid.CurrentCell = null;
-            participantsGrid.ClearSelection();
-            if (_selectionBeforeHeaderClick != null)
-            {
-                var index = _participants.IndexOf(_selectionBeforeHeaderClick);
-                participantsGrid.CurrentCell = participantsGrid.Rows[index].Cells[_columnBeforeHeaderClick];
-                participantsGrid.Rows[index].Selected = true;
-            }
-        }
-        finally
-        {
-            _clearingSelection = false;
         }
     }
 

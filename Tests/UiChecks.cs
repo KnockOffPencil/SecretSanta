@@ -199,7 +199,15 @@ internal static class UiChecks {
     var inputs = grid.Parent!.Controls.OfType<TextBox>().OrderBy(input => input.Left).ToArray();
     WaitUntil(() => next.Enabled && grid.Rows.Count == 3);
     Require(grid.Columns[0].HeaderText == "Active", "active header label");
+    Require(grid.Columns.Cast<DataGridViewColumn>().All(column =>
+      column.AutoSizeMode == DataGridViewAutoSizeColumnMode.NotSet || column.AutoSizeMode == DataGridViewAutoSizeColumnMode.None),
+      "participant columns allow manual resizing");
     inputs[0].Text = "Unsaved new participant";
+    ClickHeader(grid, 0);
+    Require(grid.CurrentCell == null, "active header sort does not set a current cell");
+    Require(grid.SelectedRows.Count == 0, "active header sort does not select the first row");
+    Require(action.Text == "Add participant" && inputs[0].Text == "Unsaved new participant",
+      "active header sort preserves unsaved input");
     ClickHeader(grid, 1);
     Require(grid.Rows.Cast<DataGridViewRow>().Select(row => RowParticipant(row).FullName)
       .SequenceEqual(["Alice", "Bob", "Carol"]), "name ascending");
@@ -238,6 +246,9 @@ internal static class UiChecks {
     WaitUntil(() => next.Enabled && repository.Participants.Single(item => item.Id == bob.Id).IsActive);
     Require(grid.Columns[0].HeaderCell.SortGlyphDirection == SortOrder.None && repository.ParticipantSaveCount == 2,
       "editing active checkbox after sort saves the correct participant and clears sort indicator");
+    var oldNameWidth = grid.Columns[1].Width;
+    DragColumnDivider(grid, 1, 35);
+    Require(grid.Columns[1].Width > oldNameWidth, "participant column divider changes width");
     form.Close();
   }
 
@@ -250,6 +261,18 @@ internal static class UiChecks {
   private static void ClickHeader(DataGridView grid, int column) {
     var rect = grid.GetCellDisplayRectangle(column, -1, true);
     ClickGrid(grid, rect.Left + rect.Width / 2, rect.Top + rect.Height / 2);
+  }
+
+  private static void DragColumnDivider(DataGridView grid, int column, int deltaX) {
+    var rect = grid.GetCellDisplayRectangle(column, -1, true);
+    var x = rect.Right - 1;
+    var y = rect.Top + rect.Height / 2;
+    var start = (IntPtr)((y << 16) | (x & 0xffff));
+    var end = (IntPtr)((y << 16) | ((x + deltaX) & 0xffff));
+    SendMessage(grid.Handle, 0x0201, (IntPtr)1, start);
+    SendMessage(grid.Handle, 0x0200, (IntPtr)1, end);
+    SendMessage(grid.Handle, 0x0202, IntPtr.Zero, end);
+    Application.DoEvents();
   }
 
   private static void ClickGrid(DataGridView grid, int x, int y) {
@@ -570,7 +593,7 @@ internal static class UiChecks {
     WaitUntil(() => email.Enabled && delete.Enabled && drafts.Count == secretSantaEvent.Participants.Count);
     foreach (var giver in secretSantaEvent.Participants) {
       var link = drafts.Single(value => value.StartsWith("mailto:" + giver.FullNameSnapshot.ToLowerInvariant() + "@example.com?"));
-      Require(link.Contains("subject=" + Uri.EscapeDataString($"secret santa {secretSantaEvent.Year % 100:D2} giver: {giver.FullNameSnapshot}"))
+      Require(link.Contains("subject=" + Uri.EscapeDataString($"Secret Santa {secretSantaEvent.Year:D4} giver: {giver.FullNameSnapshot}"))
         && link.Contains("body=" + Uri.EscapeDataString("Please see the attached assignment.")), "individual draft subject and body");
     }
     delete.PerformClick();

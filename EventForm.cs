@@ -20,7 +20,7 @@ public sealed class EventForm : Form {
   private readonly NumericUpDown _year = new() { Minimum = 1, Maximum = 9999, Value = DateTime.Today.Year, Width = 90 };
   private readonly CheckBox _excludePrevious = new() { Text = "Exclude previous pairings", AutoSize = true };
   private readonly Button _create = new() { Text = "Generate event", AutoSize = true };
-  private readonly ComboBox _events = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 400 };
+  private readonly ComboBox _events = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 420 };
   private readonly Button _finalize = new() { Text = "Finalize", AutoSize = true };
   private readonly Button _export = new() { Text = "Export assignments", AutoSize = true };
   private readonly Button _openExportFolder = new() { Text = "Open event folder", AutoSize = true };
