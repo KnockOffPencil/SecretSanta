@@ -7,10 +7,12 @@ public class SecretSantaEvent {
 
   public bool ExcludePreviousAssignments { get; set; }
 
+  public string? ExportDirectory { get; set; }
+
   public ICollection<Assignment> Assignments { get; set; }
     = new List<Assignment>();
 
-	public ICollection<EventParticipant> Participants { get; set; }
+  public ICollection<EventParticipant> Participants { get; set; }
 		= new List<EventParticipant>();
 
 	public EventStatus Status { get; set; } = EventStatus.Draft;
