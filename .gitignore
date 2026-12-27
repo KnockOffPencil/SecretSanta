@@ -1,4 +1,12 @@
-bin/
-obj/
-.vs/
-*.user
+SecretSanta_Windows/bin/
+SecretSanta_Windows/obj/
+SecretSanta_Windows/.vs/
+SecretSanta_Windows/*.user
+SecretSanta.Core/bin/
+SecretSanta.Core/obj/
+SecretSanta.Core/.vs/
+SecretSanta.Core/*.user
+SecretSanta_avalonia/bin/
+SecretSanta_avalonia/obj/
+SecretSanta_avalonia/.vs/
+SecretSanta_avalonia/*.user

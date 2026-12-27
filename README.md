@@ -2,6 +2,12 @@
 
 A desktop tool for managing Secret Santa participants and events.
 
+The repository is split into:
+
+- `SecretSanta.Core`: shared domain models and workflows.
+- `SecretSanta_Windows`: the established WinForms application.
+- `SecretSanta_avalonia`: the cross-platform Avalonia frontend.
+
 On the main screen, enter a name and choose **Add participant**. Click a column
 header to sort participants, and click it again to reverse the order. Select a row to
 edit it and choose **Save changes**. Choose **New participant** to clear the
@@ -68,11 +74,18 @@ changes are applied to the list only after they have been saved successfully.
 
 ## Verification
 
+Build both desktop frontends from the repository root:
+
+```powershell
+dotnet build .\SecretSanta_Windows\SecretSanta.csproj
+dotnet build .\SecretSanta_avalonia\SecretSanta_avalonia.csproj
+```
+
 Run the storage recovery, WinForms, event workflow, and export integration checks
 on Windows with:
 
 ```powershell
-dotnet run --project Tests\SecretSanta.SmokeTests.csproj -c Release
+dotnet run --project .\SecretSanta_Windows\Tests\SecretSanta.SmokeTests.csproj -c Release
 ```
 
 ## Publishing
@@ -80,11 +93,11 @@ dotnet run --project Tests\SecretSanta.SmokeTests.csproj -c Release
 Run the following command to publish a self-contained Windows x64 release build:
 
 ```powershell
-dotnet publish .\SecretSanta.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+dotnet publish .\SecretSanta_Windows\SecretSanta.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
 Outputs the exe to following path:
 
-> `.\SecretSanta\bin\Release\net11.0-windows\win-x64\publish`
+> `.\SecretSanta_Windows\bin\Release\net11.0-windows\win-x64\publish`
 
 Sign the exe with your code-signing certificate. The exe can be zipped and distributed
