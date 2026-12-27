@@ -8,7 +8,8 @@
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
         Title="Secret Santa"
-        Width="900" Height="560">
+        Width="1000" Height="650"
+        MinWidth="900" MinHeight="560">
 
     <Design.DataContext>
         <vm:MainViewModel />
@@ -19,43 +20,92 @@
 
         <TabControl Grid.Row="1">
             <TabItem Header="Participants">
-                <Grid ColumnDefinitions="2*,3*" ColumnSpacing="16">
-                    <ListBox ItemsSource="{Binding Participants}"
-                             SelectedItem="{Binding SelectedParticipant}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <CheckBox IsChecked="{Binding IsActive}" />
-                                    <TextBlock Text="{Binding FullName}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                <Grid RowDefinitions="*,Auto" RowSpacing="12">
+                    <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                            BorderThickness="1" CornerRadius="4">
+                        <Grid RowDefinitions="Auto,*">
+                            <Grid ColumnDefinitions="90,*,280" Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+                                <Button Content="Active" Command="{Binding SortParticipantsCommand}"
+                                        CommandParameter="Active" />
+                                <Button Grid.Column="1" Content="Full name"
+                                        Command="{Binding SortParticipantsCommand}"
+                                        CommandParameter="FullName"
+                                        HorizontalContentAlignment="Left" />
+                                <Button Grid.Column="2" Content="Email"
+                                        Command="{Binding SortParticipantsCommand}"
+                                        CommandParameter="Email"
+                                        HorizontalContentAlignment="Left" />
+                            </Grid>
+                            <ListBox Grid.Row="1"
+                                     ItemsSource="{Binding Participants}"
+                                     SelectedItem="{Binding SelectedParticipant}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="90,*,280" MinHeight="34">
+                                            <CheckBox IsChecked="{Binding IsActive}"
+                                                      Click="ParticipantActive_Click" />
+                                            <TextBlock Grid.Column="1" Text="{Binding FullName}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Email}"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
 
-                    <StackPanel Grid.Column="1" Spacing="10">
-                        <TextBlock Text="Name" />
-                        <TextBox Text="{Binding FullName}" />
-                        <TextBlock Text="Email" />
-                        <TextBox Text="{Binding Email}" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Content="Save" Command="{Binding SaveParticipantCommand}" />
+                    <StackPanel Grid.Row="1" Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="10">
+                            <TextBlock Text="Full name:" VerticalAlignment="Center" />
+                            <TextBox x:Name="FullNameInput"
+                                     Grid.Column="1" Text="{Binding FullName}" />
+                            <TextBlock Grid.Column="2" Text="Email:" VerticalAlignment="Center" />
+                            <TextBox x:Name="EmailInput"
+                                     Grid.Column="3" Text="{Binding Email}" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                            <Button x:Name="SaveParticipantButton"
+                                    Content="{Binding ParticipantActionText}"
+                                    Command="{Binding SaveParticipantCommand}" />
                             <Button Content="New participant" Command="{Binding NewParticipantCommand}" />
                             <Button Content="Delete" Command="{Binding DeleteParticipantCommand}" />
-                            <Button Content="Reload" Command="{Binding ReloadCommand}" />
+                            <Button Content="Retry loading" Command="{Binding ReloadCommand}" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>
             </TabItem>
 
             <TabItem Header="Events">
-                <Grid ColumnDefinitions="2*,3*" ColumnSpacing="16">
-                    <ListBox ItemsSource="{Binding Events}" SelectedItem="{Binding SelectedEvent}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Year}" />
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                <Grid ColumnDefinitions="3*,2*" ColumnSpacing="16">
+                    <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                            BorderThickness="1" CornerRadius="4">
+                        <Grid RowDefinitions="Auto,*">
+                            <Grid ColumnDefinitions="90,120,110,*"
+                                  Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+                                <TextBlock Text="Year" Margin="12,8" />
+                                <TextBlock Grid.Column="1" Text="Status" Margin="12,8" />
+                                <TextBlock Grid.Column="2" Text="Participants" Margin="12,8" />
+                                <TextBlock Grid.Column="3" Text="Created" Margin="12,8" />
+                            </Grid>
+                            <ListBox Grid.Row="1" ItemsSource="{Binding Events}"
+                                     SelectedItem="{Binding SelectedEvent}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="90,120,110,*" MinHeight="34">
+                                            <TextBlock Text="{Binding Year}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Status}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Participants.Count}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{Binding CreatedAt}"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
 
                     <StackPanel Grid.Column="1" Spacing="10">
                         <TextBlock Text="Event year" />
@@ -66,10 +116,30 @@
                             <Button Content="Generate event" Command="{Binding GenerateEventCommand}" />
                             <Button Content="Finalize" Command="{Binding FinalizeEventCommand}" />
                             <Button Content="Export assignments" Command="{Binding ExportEventCommand}" />
+                            <Button Content="Open event folder" Command="{Binding OpenEventFolderCommand}" />
+                            <Button Content="New emails to participants"
+                                    Command="{Binding CreateEmailDraftsCommand}" />
                             <Button Content="Delete event" Command="{Binding DeleteEventCommand}" />
                         </WrapPanel>
                     </StackPanel>
                 </Grid>
+            </TabItem>
+
+            <TabItem Header="Settings">
+                <StackPanel MaxWidth="760" Spacing="12">
+                    <TextBlock Text="Output folder" FontWeight="Bold" />
+                    <TextBox Text="{Binding OutputDirectory}"
+                             PlaceholderText="Choose an existing absolute folder" />
+                    <TextBlock Text="The folder is used for year/event assignment exports."
+                               TextWrapping="Wrap" Opacity="0.75" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="Browse..." Click="BrowseOutputFolder_Click" />
+                        <Button Content="Save settings"
+                                Command="{Binding SaveSettingsCommand}" />
+                    </StackPanel>
+                    <TextBlock Text="Application data is encrypted using the Linux Secret Service keyring."
+                               TextWrapping="Wrap" Opacity="0.75" />
+                </StackPanel>
             </TabItem>
         </TabControl>
 

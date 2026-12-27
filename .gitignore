@@ -8,5 +8,6 @@ SecretSanta.Core/.vs/
 SecretSanta.Core/*.user
 SecretSanta_avalonia/bin/
 SecretSanta_avalonia/obj/
+SecretSanta_avalonia/publish-linux/
 SecretSanta_avalonia/.vs/
 SecretSanta_avalonia/*.user
