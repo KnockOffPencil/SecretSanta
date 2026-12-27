@@ -8,6 +8,19 @@ The repository is split into:
 - `SecretSanta_Windows`: the established WinForms application.
 - `SecretSanta_avalonia`: the cross-platform Avalonia frontend.
 
+## Data protection
+
+The Windows frontend protects participant, event, and settings files with
+current-user DPAPI. The Avalonia Linux frontend encrypts the same files with
+AES-256-GCM and stores its encryption key in the desktop's freedesktop.org
+Secret Service keyring.
+
+Before using the Linux frontend, configure an unlockable default keyring through
+a Secret Service provider such as GNOME Keyring or KWallet. A keyring without
+password protection does not protect the key against another process or person
+that can access the unlocked desktop session. The application does not fall back
+to plaintext when Secret Service is unavailable or locked.
+
 On the main screen, enter a name and choose **Add participant**. Click a column
 header to sort participants, and click it again to reverse the order. Select a row to
 edit it and choose **Save changes**. Choose **New participant** to clear the

@@ -7,16 +7,73 @@
         x:Class="SecretSanta_avalonia.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="SecretSanta_avalonia">
+        Title="Secret Santa"
+        Width="900" Height="560">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <Grid RowDefinitions="Auto,*,Auto" Margin="16" RowSpacing="12">
+        <TextBlock Text="Secret Santa" FontSize="24" FontWeight="Bold" />
+
+        <TabControl Grid.Row="1">
+            <TabItem Header="Participants">
+                <Grid ColumnDefinitions="2*,3*" ColumnSpacing="16">
+                    <ListBox ItemsSource="{Binding Participants}"
+                             SelectedItem="{Binding SelectedParticipant}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <CheckBox IsChecked="{Binding IsActive}" />
+                                    <TextBlock Text="{Binding FullName}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Column="1" Spacing="10">
+                        <TextBlock Text="Name" />
+                        <TextBox Text="{Binding FullName}" />
+                        <TextBlock Text="Email" />
+                        <TextBox Text="{Binding Email}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Save" Command="{Binding SaveParticipantCommand}" />
+                            <Button Content="New participant" Command="{Binding NewParticipantCommand}" />
+                            <Button Content="Delete" Command="{Binding DeleteParticipantCommand}" />
+                            <Button Content="Reload" Command="{Binding ReloadCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Events">
+                <Grid ColumnDefinitions="2*,3*" ColumnSpacing="16">
+                    <ListBox ItemsSource="{Binding Events}" SelectedItem="{Binding SelectedEvent}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Year}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Column="1" Spacing="10">
+                        <TextBlock Text="Event year" />
+                        <NumericUpDown Value="{Binding EventYear}" Minimum="1" Maximum="9999" />
+                        <CheckBox Content="Exclude previous pairings"
+                                  IsChecked="{Binding ExcludePreviousAssignments}" />
+                        <WrapPanel Orientation="Horizontal" ItemSpacing="8">
+                            <Button Content="Generate event" Command="{Binding GenerateEventCommand}" />
+                            <Button Content="Finalize" Command="{Binding FinalizeEventCommand}" />
+                            <Button Content="Export assignments" Command="{Binding ExportEventCommand}" />
+                            <Button Content="Delete event" Command="{Binding DeleteEventCommand}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" />
+    </Grid>
 
 </Window>

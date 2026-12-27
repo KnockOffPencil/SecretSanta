@@ -34,6 +34,37 @@ await StorageChecks.RunAsync();
 var root = Path.Combine(Path.GetTempPath(), "SecretSantaTests-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(root);
 try {
+  var portableDirectory = Path.Combine(root, "portable");
+  var portableProtection = new WindowsDataProtectionService();
+  var portableRepository = new PortableJsonSecretSantaRepository(portableDirectory, portableProtection);
+  var portableSettings = new PortableJsonAppSettingsStore(portableDirectory, portableProtection);
+  var portablePeople = new[] {
+    new Participant { FullName = "Portable Alice" },
+    new Participant { FullName = "Portable Bob" }
+  };
+  foreach (var participant in portablePeople) {
+    await portableRepository.SaveParticipantAsync(participant);
+  }
+  var encryptedPortableData = await File.ReadAllBytesAsync(Path.Combine(portableDirectory, "participants.json"));
+  Check(encryptedPortableData.AsSpan().StartsWith(
+      System.Text.Encoding.UTF8.GetBytes(portableProtection.FilePrefix)),
+    "portable repository protects data at rest");
+  Check(!System.Text.Encoding.UTF8.GetString(encryptedPortableData).Contains("Portable Alice"),
+    "protected data does not contain participant names");
+  var portableEvent = await new EventService(portableRepository, new AssignmentService())
+    .CreateAsync(DateTime.Today.Year, portablePeople, false);
+  Check((await new PortableJsonSecretSantaRepository(portableDirectory, portableProtection).GetParticipantsAsync()).Count == 2,
+    "portable participants survive reload");
+  Check((await new PortableJsonSecretSantaRepository(portableDirectory, portableProtection).GetEventsAsync()).Single().Id == portableEvent.Id,
+    "portable events survive reload");
+  await portableSettings.SaveAsync(new AppSettings { LastExportDirectory = root });
+  var encryptedPortableSettings = await File.ReadAllBytesAsync(Path.Combine(portableDirectory, "settings.json"));
+  Check(encryptedPortableSettings.AsSpan().StartsWith(
+      System.Text.Encoding.UTF8.GetBytes(portableProtection.FilePrefix)),
+    "portable settings are protected at rest");
+  Check((await new PortableJsonAppSettingsStore(portableDirectory, portableProtection).LoadAsync()).LastExportDirectory == root,
+    "portable settings survive reload");
+
   var repository = new JsonSecretSantaRepository(Path.Combine(root, "data"));
   var service = new EventService(repository, new AssignmentService());
   var exporter = new AssignmentExportService();

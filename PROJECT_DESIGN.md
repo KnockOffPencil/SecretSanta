@@ -22,7 +22,7 @@ Define what the application will and will not do.
 - Framework: .NET 11
 - Application Type: Desktop
 - UI Framework: WinForms (Windows), Avalonia (cross-platform)
-- Data Storage: TBD
+- Data Storage: JSON files encrypted with Windows DPAPI or Linux AES-GCM.
 
 ## 3. Core Features
 
@@ -90,8 +90,8 @@ Describe each major feature.
 ### Components
 
 - `SecretSanta.Core`: platform-neutral models, repository/settings contracts,
-  assignment generation, event workflows, assignment export, and email draft
-  generation.
+  assignment generation, event workflows, assignment export, email draft
+  generation, and portable JSON storage.
 - `SecretSanta_Windows`: WinForms UI plus Windows-specific encrypted JSON storage,
   registry settings, storage-location migration, process launching, and single
   instance behavior.
@@ -136,6 +136,14 @@ Explain how those objects relate.
   destination file replacement and preserving exported assignment files. Recover
   interrupted moves and report an unavailable configured folder instead of silently
   using empty data. Keep transient move recovery records under LocalAppData.
+- Avalonia stores participant, event, and settings JSON in the current user's
+  platform-specific local application-data directory under `SecretSanta`.
+  Files are encrypted with AES-256-GCM using a key stored through the
+  freedesktop.org Secret Service API. A configured and unlockable default
+  keyring is required; the application does not fall back to plaintext storage.
+- `IDataProtectionService` is the shared boundary. The WinForms frontend provides
+  `WindowsDataProtectionService` using current-user DPAPI; Avalonia provides
+  `LinuxDataProtectionService` using Secret Service and AES-GCM.
 
 ## 6. User Interface
 

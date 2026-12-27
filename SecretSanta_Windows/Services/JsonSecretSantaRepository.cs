@@ -3,7 +3,9 @@ using System.Text.Json.Serialization;
 using System.Security.Cryptography;
 
 public sealed class JsonSecretSantaRepository : ISecretSantaRepository {
-  private static readonly byte[] _protectedFilePrefix = "SecretSanta-DPAPI-v1\0"u8.ToArray();
+  private static readonly IDataProtectionService _dataProtection = new WindowsDataProtectionService();
+  private static readonly byte[] _protectedFilePrefix =
+    System.Text.Encoding.UTF8.GetBytes(_dataProtection.FilePrefix);
   private static readonly JsonSerializerOptions _jsonOptions = new() {
     WriteIndented = true,
     Converters = { new JsonStringEnumConverter() }
@@ -240,7 +242,10 @@ public sealed class JsonSecretSantaRepository : ISecretSantaRepository {
     }
 
     var encrypted = bytes.AsSpan().StartsWith(_protectedFilePrefix);
-    var value = Deserialize<T>(bytes, path);
+    var json = encrypted
+      ? await _dataProtection.UnprotectAsync(bytes[_protectedFilePrefix.Length..], cancellationToken)
+      : bytes;
+    var value = Deserialize<T>(json, path);
     if (!encrypted) {
       await WriteAsync(path, value, cancellationToken, requireDirectory);
     }
@@ -248,7 +253,7 @@ public sealed class JsonSecretSantaRepository : ISecretSantaRepository {
   }
 
   internal static T Deserialize<T>(byte[] bytes, string path) {
-    byte[] json;
+    var json = bytes;
     if (bytes.AsSpan().StartsWith(_protectedFilePrefix)) {
       try {
         json = ProtectedData.Unprotect(bytes[_protectedFilePrefix.Length..], null, DataProtectionScope.CurrentUser);
@@ -283,12 +288,7 @@ public sealed class JsonSecretSantaRepository : ISecretSantaRepository {
     var temporaryPath = $"{path}.{Guid.NewGuid():N}.tmp";
     try {
       var json = JsonSerializer.SerializeToUtf8Bytes(value, _jsonOptions);
-      byte[] encrypted;
-      try {
-        encrypted = ProtectedData.Protect(json, null, DataProtectionScope.CurrentUser);
-      } catch (CryptographicException exception) {
-        throw new IOException($"The data file '{path}' could not be encrypted.", exception);
-      }
+      var encrypted = await _dataProtection.ProtectAsync(json, cancellationToken);
       var protectedBytes = new byte[_protectedFilePrefix.Length + encrypted.Length];
       _protectedFilePrefix.CopyTo(protectedBytes, 0);
       encrypted.CopyTo(protectedBytes, _protectedFilePrefix.Length);
